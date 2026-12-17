@@ -708,7 +708,7 @@ def test_keyboard_keys_and_header_chrome(page: Page, local_deployment: str):
 
 
 def test_paper_planes_have_no_stranded_edges(page: Page, local_deployment: str):
-    """The reading column and footer share stock; navigation sits apart.
+    """Navigation, the reading column and footer share the same canvas.
 
     The article stays transparent so its end cannot strand a differently
     coloured stripe above the footer. The rail divider must reach the fold.
@@ -737,9 +737,7 @@ def test_paper_planes_have_no_stranded_edges(page: Page, local_deployment: str):
         "what stranded a stripe of rail colour between it and the footer"
     )
     assert surfaces["footer"] == surfaces["shell"], surfaces
-    assert surfaces["header"] != surfaces["shell"], (
-        f"navigation must use its own paper stock: {surfaces}"
-    )
+    assert surfaces["header"] == surfaces["shell"], surfaces
     assert surfaces["border"] == "1px", surfaces
     assert abs(surfaces["footerGap"]) <= 1, surfaces
 

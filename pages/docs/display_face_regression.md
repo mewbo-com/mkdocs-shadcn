@@ -1,19 +1,18 @@
 ---
 title: Display face regression
-summary: Regression fixture — which text wears the serif display face, and which does not
+summary: Regression fixture for reading, interface and code typefaces
 ---
 
-This page checks the theme's editorial type roles. Instrument Serif names
-sections and cards. Newsreader carries paragraphs and navigation links.
+Inter sets the section headings, cards, paragraphs and navigation links.
 Compact controls and API symbols keep Geist, and code keeps Geist Mono.
 
 Each role loads from the theme's own font files. No font service is needed
 when a reader opens the site.
 
-## A section heading takes the serif
+## A section heading uses a heavier weight
 
-Body copy uses Newsreader at a comfortable reading size and leading. The
-display face names the section without borrowing the paragraph's weight.
+Body copy uses regular Inter. Headings use a heavier weight of the same
+variable font.
 
 ### A subsection heading takes it too
 

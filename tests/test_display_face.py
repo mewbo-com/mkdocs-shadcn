@@ -3,8 +3,7 @@
 import pytest
 from playwright.sync_api import Page
 
-DISPLAY = "Instrument Serif"
-BODY = "Newsreader"
+DISPLAY = BODY = "Inter"
 SANS = "Geist"
 MONO = "Geist Mono"
 
@@ -66,7 +65,7 @@ def test_display_uses_its_real_weight(fixture_page: Page, selector: str):
     weight = fixture_page.locator(selector).first.evaluate(
         "el=>getComputedStyle(el).fontWeight"
     )
-    assert weight == "400", (selector, weight)
+    assert 460 <= int(weight) <= 600, (selector, weight)  # Variable Inter.
 
 
 def test_hero_stays_larger_than_section_headings(fixture_page: Page):

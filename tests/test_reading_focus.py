@@ -44,11 +44,24 @@ def test_rails_sit_a_clear_step_below_the_body(fixture_page: Page):
         _style(fixture_page, ".mewbo-toc__link"),
     ]
     for entry in entries:
-        # A clear drop, not one step: at 15/18 the rails competed with prose,
-        # and 14/18 was checked on the live sites and still did not recede.
-        assert entry["size"] <= body["size"] * 0.75, (entry, body)
-    # Both rails use the same entry size.
-    assert entries[0]["size"] == entries[1]["size"], entries
+        assert 12 <= entry["size"] <= body["size"] * 0.9, (entry, body)
+        assert entry["color"] != body["color"], (entry, body)
+    assert 0 <= entries[0]["size"] - entries[1]["size"] < 1, entries
+
+
+def test_toc_marker_tracks_active_link_without_motion(fixture_page: Page):
+    fixture_page.emulate_media(reduced_motion="reduce")
+    links = fixture_page.locator(".mewbo-toc__link")
+    # The short fixture cannot scroll its last heading to the top. Isolate
+    # the click state from the observer's subsequent scroll correction.
+    links.last.evaluate("el => el.addEventListener('click', e => e.preventDefault())")
+    links.last.click()
+    marker = links.last.evaluate("""el => {
+      const style = getComputedStyle(el, '::before');
+      return [style.width, style.opacity, style.transitionDuration];
+    }""")
+    assert marker[:2] == ["2px", "1"]
+    assert float(marker[2].rstrip("s")) < 0.001
 
 
 def test_sidebar_rows_share_one_even_pitch(fixture_page: Page):
@@ -240,8 +253,7 @@ def test_tab_labels_wear_the_display_face(fixture_page: Page):
         heading,
         header_tab,
     )
-    # Instrument Serif ships at 400 only; anything heavier is synthesised.
-    assert label["weight"] == "400", label
+    assert 400 < int(label["weight"]) < int(heading["weight"]), label
 
 
 @pytest.mark.parametrize("dark", [False, True])

@@ -113,7 +113,7 @@ def test_tab_labels_have_no_artificial_shading(
 
 
 @pytest.mark.parametrize("dark", [False, True])
-def test_bright_ink_white_stock_and_saturated_accent(
+def test_headings_outrank_prose_and_clay_stays_saturated(
     page: Page, local_deployment: str, dark: bool
 ):
     page.goto(local_deployment + "/", wait_until="networkidle")
@@ -124,17 +124,17 @@ def test_bright_ink_white_stock_and_saturated_accent(
       const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
       const ctx=canvas.getContext('2d');
       const rgb=colour=>{ctx.fillStyle=colour;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3)};
-      return {white:rgb(root.getPropertyValue(dark?'--foreground':'--card')),
+      return {heading:rgb(root.getPropertyValue('--foreground')),
         prose:rgb(getComputedStyle(document.querySelector('article')).color),
-        accent:rgb(root.getPropertyValue('--primary'))};
+        muted:rgb(root.getPropertyValue('--muted-foreground')),
+        accent:rgb(root.getPropertyValue('--clay'))};
     }""",
         dark,
     )
-    assert min(colours["white"]) >= 250, colours
-    if dark:
-        assert min(colours["prose"]) >= 250, colours
+    levels = [sum(colours[key]) for key in ("heading", "prose", "muted")]
+    assert levels == sorted(set(levels), reverse=dark), colours
     assert (
-        colorsys.rgb_to_hsv(*(v / 255 for v in colours["accent"]))[1] >= 0.65
+        colorsys.rgb_to_hsv(*(v / 255 for v in colours["accent"]))[1] >= 0.5
     ), colours
 
 

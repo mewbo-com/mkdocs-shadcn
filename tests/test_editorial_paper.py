@@ -1,4 +1,4 @@
-"""Visible paper, real font loading, and disjoint touch controls."""
+"""Uniform surfaces, locally loaded type and disjoint touch controls."""
 
 import base64
 
@@ -20,7 +20,7 @@ from playwright.sync_api import Browser, Page
         "#mewbo-modal",
     ],
 )
-def test_paper_has_visible_fibres(
+def test_surfaces_are_uniform(
     page: Page, local_deployment: str, dark: bool, selector: str
 ):
     page.goto(
@@ -61,9 +61,7 @@ def test_paper_has_visible_fibres(
     }""",
         png,
     )
-    # The reference stock is attenuated by 25%. Keep measurable fibres,
-    # allowing a little rounding variance between rendering engines.
-    assert 1.25 <= deviation <= 3.75, (selector, dark, deviation)
+    assert deviation < 0.1, (selector, dark, deviation)
 
 
 def test_reading_face_is_loaded_and_has_editorial_leading(
@@ -79,15 +77,12 @@ def test_reading_face_is_loaded_and_has_editorial_leading(
       return {family:c.fontFamily, size:parseFloat(c.fontSize),
         rem:parseFloat(getComputedStyle(document.documentElement).fontSize),
         leading:parseFloat(c.lineHeight)/parseFloat(c.fontSize),
-        loaded:[...document.fonts].some(f=>f.family.includes('Newsreader') && f.status==='loaded')};
+        loaded:[...document.fonts].some(f=>f.family.includes('Inter') && f.status==='loaded')};
     }""")
-    assert "Newsreader" in metrics["family"], metrics
+    assert "Inter" in metrics["family"], metrics
     assert metrics["loaded"], metrics
-    # Body copy is 1.125rem: the largest reading size on the page at whatever
-    # root the theme sets (90% of the browser default), and never below 16px
-    # at the browser's 100%.
-    assert metrics["size"] == pytest.approx(1.125 * metrics["rem"]), metrics
-    assert metrics["size"] >= 16, metrics
+    assert metrics["size"] == pytest.approx(1.05 * metrics["rem"]), metrics
+    assert metrics["size"] >= 15, metrics
     assert 1.45 <= metrics["leading"] <= 1.65, metrics
 
 
@@ -136,7 +131,7 @@ def test_ink_is_legible_on_each_stock(
       const contrast=(a,b)=>{const l=[lum(a),lum(b)].sort((x,y)=>x-y);return (l[1]+.05)/(l[0]+.05)};
       const result={};
       for(const bg of ['--background','--card','--nav-background','--sidebar']){
-        for(const ink of ['--foreground','--muted-foreground','--primary-text'])
+        for(const ink of ['--foreground','--muted-foreground','--primary-text','--reading'])
           result[ink+' on '+bg]=contrast(rgb(ink,bg),rgb(bg));
       }
       result.button=contrast(rgb('--primary-foreground'),rgb('--primary'));

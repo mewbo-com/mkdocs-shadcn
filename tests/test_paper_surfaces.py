@@ -1,16 +1,4 @@
-"""The paper system: grain on every plane, a distinct rail, one-rule cards.
-
-The grain is a background-image layered over each surface's own colour, so a
-typo in the data URI or a later `background:` shorthand that resets
-`background-image` drops it without any error — the page just goes flat.
-
-The rail band is the only thing telling navigation from reading once the
-flat sidebar fill is gone, so it must stay a different colour from the page.
-
-Cards take the grain, the ink-alpha rule and a soft press shadow, and nothing
-else: one 1px border, no inset or dashed second outline, no hard 1px contact
-line under the border (which reads as a second rule).
-"""
+"""The rail and page share a canvas. Cards have a distinct fill and one rule."""
 
 import pytest
 from playwright.sync_api import Browser, Page
@@ -40,17 +28,15 @@ def test_paper_planes_rail_band_and_single_rule_cards(
         band: grain(q('[data-slot=sidebar-wrapper]'), '::before'),
         bandColor: band.backgroundColor,
         pageColor: getComputedStyle(q('#inner-body')).backgroundColor,
-        card: c.backgroundImage.includes('paper.svg'),
+        card: c.backgroundImage.includes('paper.svg'), cardColor: c.backgroundColor,
         cardBorder: c.borderTopWidth, cardOutline: c.outlineStyle,
         cardShadow: c.boxShadow,
       };
     }""")
     for plane in ("page", "footer", "header", "band", "card"):
-        assert probe[plane], f"{plane} lost its grain: {probe}"
-    assert probe["bandColor"] != probe["pageColor"], (
-        f"the sidebar band is the page colour, so the rail reads as part of "
-        f"the reading column: {probe}"
-    )
+        assert not probe[plane], f"{plane} has unexpected grain: {probe}"
+    assert probe["bandColor"] == probe["pageColor"], probe
+    assert probe["cardColor"] != probe["pageColor"], probe
     assert probe["cardBorder"] == "1px", probe
     assert probe["cardOutline"] == "none", probe
     assert "inset" not in probe["cardShadow"], probe

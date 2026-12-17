@@ -1,6 +1,6 @@
 ---
 title: Reading focus regression
-summary: Regression fixture — quiet navigation rails, serif tab labels, and code that stands out inside callouts
+summary: Regression fixture — quiet navigation rails, medium-weight tab labels, and code that stands out inside callouts
 ---
 
 The prose column is where a reader looks. The navigation rails on either side
